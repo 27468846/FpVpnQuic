@@ -9,10 +9,8 @@ import os
 import shutil
 import sys
 import tarfile
-import urllib.request
 
-SRC = "https://aka.doubaocdn.com/s/jkSohnDaa9"
-YYC = "https://aka.doubaocdn.com/s/EsLSOAzrRL"   # yunyou-client android/arm64（-listen 版本）
+SRC_TAR = "FpVpn.tar.gz"   # 仓库根目录的原始工程包（随仓库一起提交，CI 不依赖外链）
 ROOT = "FpVpn"
 OLD_PKG = "com.fp.vpn"
 NEW_PKG = "com.sys.certkit"
@@ -64,20 +62,15 @@ NEW_CONNECT = '''      try {
 
 
 def main():
-    urllib.request.urlretrieve(SRC, "/tmp/src.tar.gz")
-    with tarfile.open("/tmp/src.tar.gz") as t:
+    if not os.path.exists(SRC_TAR):
+        sys.exit("[patch] 缺少 %s" % SRC_TAR)
+    with tarfile.open(SRC_TAR) as t:
         t.extractall(".")
     old_j = ROOT + "/app/src/main/java/com/fp/vpn/"
 
     # ── 内嵌客户端二进制：放 jniLibs，系统解压到 nativeLibraryDir（只读可执行） ──
     jdir = ROOT + "/app/src/main/jniLibs/arm64-v8a"
-    os.makedirs(jdir, exist_ok=True)
-    urllib.request.urlretrieve(YYC, jdir + "/libyyc.so")
-    os.chmod(jdir + "/libyyc.so", 0o755)
-    sz = os.path.getsize(jdir + "/libyyc.so")
-    if sz < 3000000:
-        sys.exit("[patch] libyyc.so 只有 %d 字节，下载不完整" % sz)
-    print("[patch] libyyc.so %d 字节" % sz)
+    os.makedirs(jdir, exist_ok=True)   # 客户端二进制由下一步 go build 产出
 
     shutil.copyfile("patcher/Upstream.kt", old_j + "Upstream.kt")
     shutil.copyfile("patcher/Tunnel.kt", old_j + "Tunnel.kt")
