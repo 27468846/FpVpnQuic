@@ -68,8 +68,6 @@ def main():
     urllib.request.urlretrieve(SRC, "/tmp/src.tar.gz")
     with tarfile.open("/tmp/src.tar.gz") as t:
         t.extractall(".")
-    j = ROOT + "/app/src/main/java/com/" + NEW_PKG.split(".")[0] + "/" + NEW_PKG.split(".")[1] + "/"
-    # 源码目录还是旧的，先按旧路径写入再统一洗包名
     old_j = ROOT + "/app/src/main/java/com/fp/vpn/"
     shutil.copyfile("patcher/Upstream.kt", old_j + "Upstream.kt")
     print("[patch] Upstream.kt installed (unix/tcp)")
@@ -119,6 +117,8 @@ def main():
     )
     rep(ROOT + "/app/src/main/res/layout/activity_main.xml", [
         ('  <EditText\n    android:id="@+id/etApp"', ui + '  <EditText\n    android:id="@+id/etApp"'),
+        ('android:text="启动VPN封包"', 'android:text="启动"'),
+        ('android:text="安装CA证书(仅TLS-MITM需要)"', 'android:text="安装CA证书"'),
     ])
 
     rep(old_j + "MainActivity.kt", [
