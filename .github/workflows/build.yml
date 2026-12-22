@@ -11,8 +11,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
       - name: Fetch + patch FpVpn source
         run: python3 patcher/patch.py
+      - name: Build embedded tunnel client
+        working-directory: client
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" \
+            -o ../FpVpn/app/src/main/jniLibs/arm64-v8a/libyyc.so .
+          chmod +x ../FpVpn/app/src/main/jniLibs/arm64-v8a/libyyc.so
+          ls -l ../FpVpn/app/src/main/jniLibs/arm64-v8a/libyyc.so
       - name: Android SDK / NDK
         run: |
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
